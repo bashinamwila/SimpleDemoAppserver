@@ -1,0 +1,87 @@
+@page "/persons"
+@rendermode InteractiveAuto
+
+@inject ViewModel<PersonList> vm
+@inject IDataPortal<PersonList> portal
+@inject IDataPortal<PersonEdit> personEditPortal
+@inject Csla.Blazor.State.StateManager StateManager
+@inject RenderModeProvider renderModeProvider
+@inject NavigationManager NavigationManager
+
+<PageTitle>Person List</PageTitle>
+
+<h3>Person Management</h3>
+
+@if (!IsInteractive)
+{
+    <p><em>Loading...</em></p>
+}
+else if (vm.Model == null)
+{
+    <p><em>Loading persons...</em></p>
+}
+else
+{
+    <div class="mb-3">
+        <button class="btn btn-primary" @onclick="AddNewPerson">Add New Person</button>
+    </div>
+
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Full Name</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var person in vm.Model)
+            {
+                <tr>
+                    <td>@person.Id</td>
+                    <td>@person.FirstName</td>
+                    <td>@person.LastName</td>
+                    <td>@person.FullName</td>
+                    <td>
+                        <button class="btn btn-sm btn-secondary me-1" @onclick="() => EditPerson(person.Id)">Edit</button>
+                        <button class="btn btn-sm btn-danger" @onclick="() => DeletePerson(person.Id)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    public bool IsInteractive { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await StateManager.InitializeAsync();
+        var renderMode = renderModeProvider.GetRenderMode(this);
+        IsInteractive = renderMode.IsInteractive();
+
+        if (IsInteractive)
+        {
+            await vm.RefreshAsync(() => portal.FetchAsync());
+        }
+    }
+
+    private void AddNewPerson()
+    {
+        NavigationManager.NavigateTo("/person");
+    }
+
+    private void EditPerson(string id)
+    {
+        NavigationManager.NavigateTo($"/person/{id}");
+    }
+
+    private async Task DeletePerson(string id)
+    {
+        await personEditPortal.DeleteAsync(id);
+        await vm.RefreshAsync(() => portal.FetchAsync());
+    }
+}

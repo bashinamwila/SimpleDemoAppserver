@@ -1,0 +1,13 @@
+@using Csla.Blazor
+
+<tr>
+    <td class="align-middle"><label class="form-label mb-0">@Property.FriendlyName</label></td>
+    <td>
+        <TextInput Property="@Property" />
+    </td>
+</tr>
+
+@code {
+    [Parameter]
+    public IPropertyInfo Property { get; set; } = default!;
+}

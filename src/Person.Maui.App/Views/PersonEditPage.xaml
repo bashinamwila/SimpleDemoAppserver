@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Person.Maui.App.ViewModels"
+             x:Class="Person.Maui.App.Views.PersonEditPage"
+             x:DataType="viewmodels:PersonEditViewModel"
+             Title="{Binding IsNew, Converter={StaticResource BoolToTitleConverter}}">
+
+    <Grid RowDefinitions="*,Auto" Padding="10">
+        <ActivityIndicator Grid.Row="0"
+                           IsRunning="{Binding IsLoading}"
+                           IsVisible="{Binding IsLoading}"
+                           VerticalOptions="Center" />
+
+        <ScrollView Grid.Row="0" IsVisible="{Binding IsLoading, Converter={StaticResource InverseBoolConverter}}">
+            <StackLayout Spacing="15" Padding="10">
+                <Label Text="{Binding ErrorMessage}"
+                       TextColor="Red"
+                       IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+
+                <StackLayout>
+                    <Label Text="Id" FontAttributes="Bold" />
+                    <Entry Text="{Binding Person.Id}"
+                           IsEnabled="{Binding IsNew}" />
+                </StackLayout>
+
+                <StackLayout>
+                    <Label Text="First Name" FontAttributes="Bold" />
+                    <Entry Text="{Binding Person.FirstName}" />
+                </StackLayout>
+
+                <StackLayout>
+                    <Label Text="Last Name" FontAttributes="Bold" />
+                    <Entry Text="{Binding Person.LastName}" />
+                </StackLayout>
+
+                <StackLayout>
+                    <Label Text="Full Name" FontAttributes="Bold" />
+                    <Label Text="{Binding Person.FullName}" />
+                </StackLayout>
+            </StackLayout>
+        </ScrollView>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Button Grid.Column="0"
+                    Text="Save"
+                    Command="{Binding SaveCommand}"
+                    IsEnabled="{Binding CanSave}" />
+            <Button Grid.Column="1"
+                    Text="Cancel"
+                    Command="{Binding CancelCommand}" />
+        </Grid>
+    </Grid>
+
+</ContentPage>

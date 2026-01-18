@@ -1,0 +1,24 @@
+@using Csla.Blazor
+
+<input type="text" value="@TextValue" @onchange="OnValueChanged"
+       class="form-control @(Property.CanWrite ? "" : "readonly")"
+       disabled="@(!Property.CanWrite)" />
+@if (!string.IsNullOrEmpty(Property.ErrorText))
+{
+    <div class="text-danger small">@Property.ErrorText</div>
+}
+
+@code {
+    [Parameter]
+    public IPropertyInfo Property { get; set; } = default!;
+
+    private string? TextValue
+    {
+        get => Property.Value?.ToString();
+    }
+
+    private void OnValueChanged(ChangeEventArgs e)
+    {
+        Property.Value = e.Value?.ToString();
+    }
+}
